@@ -56,13 +56,41 @@
     return [((num >> 16) & 255) / 255, ((num >> 8) & 255) / 255, (num & 255) / 255];
   }
 
+  const LOCAL_OVERLAY_KEY = 'anomaloids_local_overlay_v1';
+  let isStaticMode = false;
+
+  function loadLocalOverlay() {
+    try {
+      return JSON.parse(localStorage.getItem(LOCAL_OVERLAY_KEY) || '{"species":[],"encounters":[],"patches":{}}');
+    } catch {
+      return { species: [], encounters: [], patches: {} };
+    }
+  }
+
+  function saveLocalOverlay(ov) {
+    try {
+      localStorage.setItem(LOCAL_OVERLAY_KEY, JSON.stringify(ov));
+    } catch { /* ignore quota */ }
+  }
+
+  function applyLocalOverlay(baseData) {
+    const ov = loadLocalOverlay();
+    const species = [...(baseData.species || []), ...(ov.species || [])];
+    const encounters = [...(ov.encounters || []), ...(baseData.encounters || [])].map((e) => {
+      const p = ov.patches && ov.patches[e.id];
+      return p ? { ...e, ...p } : e;
+    });
+    return { ...baseData, species, encounters, total_encounters: encounters.length };
+  }
+
   async function fetchClipCached(clipPath) {
     if (!clipPath) return null;
-    if (clipCache.has(clipPath)) return clipCache.get(clipPath);
-    const res = await fetch(`/${clipPath}`);
+    const relPath = clipPath.replace(/^\/+/, '');
+    if (clipCache.has(relPath)) return clipCache.get(relPath);
+    const res = await fetch(relPath);
     if (!res.ok) return null;
     const data = await res.json();
-    clipCache.set(clipPath, data);
+    clipCache.set(relPath, data);
     return data;
   }
 
@@ -70,9 +98,23 @@
   // DATA LOADING & PAGE RENDERING
   // =========================================================================
   async function loadEncyclopedia() {
-    const res = await fetch('/api/encyclopedia');
-    if (!res.ok) throw new Error('Failed to load encyclopedia');
-    encyclopedia = await res.json();
+    let data = null;
+    try {
+      const apiRes = await fetch('api/encyclopedia');
+      if (apiRes.ok) {
+        data = await apiRes.json();
+        isStaticMode = false;
+      }
+    } catch { /* static fallback */ }
+
+    if (!data) {
+      const staticRes = await fetch('data/encyclopedia.json');
+      if (!staticRes.ok) throw new Error('Failed to load encyclopedia');
+      data = applyLocalOverlay(await staticRes.json());
+      isStaticMode = true;
+    }
+
+    encyclopedia = data;
 
     parkSharedViewer();
     renderHeaderKPIs();
@@ -328,7 +370,7 @@
                           <strong>${enc.sector || 'Anonymised Sector'}</strong>
                           <span class="enc-location-sub">PointCloud2 only (/points_raw)</span>
                           ${hasBag
-                            ? `<a class="btn btn-sm" style="margin-top:4px; width:fit-content; text-decoration:none;" href="/${enc.bag_path}" download="${enc.id}.bag">Download ${enc.id}.bag</a>`
+                            ? `<a class="btn btn-sm" style="margin-top:4px; width:fit-content; text-decoration:none;" href="${enc.bag_path.replace(/^\/+/, '')}" download="${enc.id}.bag">Download ${enc.id}.bag</a>`
                             : `<span class="enc-location-sub">No ROS bag attached</span>`
                           }
                         </div>
@@ -396,17 +438,25 @@
             behavior_class: form.elements.behavior_class.value,
             field_notes: form.elements.field_notes.value,
           };
-          const res = await fetch(`/api/encounters/${enc.id}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-          if (res.ok) {
-            showToast(`Updated ${enc.id} dossier record.`);
-            await loadEncyclopedia();
-          } else {
-            showToast('Failed to save changes.');
+          if (!isStaticMode) {
+            try {
+              const res = await fetch(`api/encounters/${enc.id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+              });
+              if (res.ok) {
+                showToast(`Updated ${enc.id} dossier record.`);
+                await loadEncyclopedia();
+                return;
+              }
+            } catch { /* fallback to localStorage */ }
           }
+          const ov = loadLocalOverlay();
+          ov.patches[enc.id] = { ...(ov.patches[enc.id] || {}), ...payload };
+          saveLocalOverlay(ov);
+          showToast(`Updated ${enc.id} locally in your browser.`);
+          await loadEncyclopedia();
         });
       }
     });
@@ -562,7 +612,7 @@
   async function fetchReconCached(speciesId) {
     if (reconCache.has(speciesId)) return reconCache.get(speciesId);
     try {
-      const res = await fetch(`/data/reconstructions/${speciesId}.json`);
+      const res = await fetch(`data/reconstructions/${speciesId}.json`);
       if (!res.ok) return null;
       const data = await res.json();
       reconCache.set(speciesId, data);
@@ -1290,38 +1340,98 @@
     $('#form-new-species').addEventListener('submit', async (e) => {
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(e.target).entries());
-      const res = await fetch('/api/species', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
-        $('#dialog-new-species').close();
-        e.target.reset();
-        showToast(`Added "${payload.name}" to the Encyclopedia.`);
-        await loadEncyclopedia();
-      } else {
-        showToast('Could not create entry.');
+      if (!isStaticMode) {
+        try {
+          const res = await fetch('api/species', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (res.ok) {
+            $('#dialog-new-species').close();
+            e.target.reset();
+            showToast(`Added "${payload.name}" to the Encyclopedia.`);
+            await loadEncyclopedia();
+            return;
+          }
+        } catch { /* static fallback */ }
       }
+      const ov = loadLocalOverlay();
+      const sid = payload.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `species-${Date.now()}`;
+      ov.species.push({
+        id: sid,
+        dossier_code: `FILE-ANM-${String(encyclopedia.species.length + 1).padStart(2, '0')}`,
+        confidence_level: 'PROVISIONAL (Local Field Entry)',
+        name: payload.name,
+        scientific_name: payload.scientific_name || `Anomaloides ${sid}`,
+        tagline: payload.tagline || '',
+        size_class: payload.size_class || 'Medium',
+        speed_class: payload.speed_class || 'Slow',
+        behavior_class: payload.behavior_class || 'Stays',
+        threat_level: payload.threat_level || 'MEDIUM',
+        accent_color: payload.accent_color || '#2c4a70',
+        description: payload.description || '',
+        behavior_hypothesis: payload.behavior_hypothesis || '',
+        origin_hypothesis: payload.origin_hypothesis || '',
+        threat_assessment: payload.threat_assessment || '',
+        field_notes: '',
+      });
+      saveLocalOverlay(ov);
+      $('#dialog-new-species').close();
+      e.target.reset();
+      showToast(`Added "${payload.name}" locally in your browser.`);
+      await loadEncyclopedia();
     });
 
     $('#form-log-encounter').addEventListener('submit', async (e) => {
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(e.target).entries());
-      const res = await fetch('/api/encounters', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        $('#dialog-log-encounter').close();
-        e.target.reset();
-        showToast(`Logged wild encounter ${data.encounter.id}.`);
-        await loadEncyclopedia();
-      } else {
-        showToast('Could not log encounter.');
+      if (!isStaticMode) {
+        try {
+          const res = await fetch('api/encounters', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            $('#dialog-log-encounter').close();
+            e.target.reset();
+            showToast(`Logged wild encounter ${data.encounter.id}.`);
+            await loadEncyclopedia();
+            return;
+          }
+        } catch { /* static fallback */ }
       }
+      const ov = loadLocalOverlay();
+      const encId = `ENC-${String(encyclopedia.encounters.length + 1).padStart(3, '0')}`;
+      ov.encounters.unshift({
+        id: encId,
+        title: payload.title,
+        species_id: payload.species_id,
+        sector: payload.sector || 'Field Sector',
+        trigger_type: payload.trigger_type || 'Sudden Brake',
+        severity: 'HIGH',
+        duration_s: parseFloat(payload.stop_duration_s || 0),
+        clip_duration_s: 0,
+        stop_duration_s: parseFloat(payload.stop_duration_s || 0),
+        v_before_kmh: 0,
+        v_after_kmh: 0,
+        min_acc_ms2: parseFloat(payload.min_acc_ms2 || -2.5),
+        size_class: 'Medium',
+        speed_class: 'Slow',
+        behavior_class: payload.behavior_class || 'Stays',
+        metrics: { world_speed_kmh: 0, max_pts: 0 },
+        clip_path: null,
+        bag_path: null,
+        clip_frame_count: 0,
+        field_notes: payload.field_notes || '',
+      });
+      saveLocalOverlay(ov);
+      $('#dialog-log-encounter').close();
+      e.target.reset();
+      showToast(`Logged ${encId} locally in your browser.`);
+      await loadEncyclopedia();
     });
   }
 
