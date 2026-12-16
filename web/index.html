@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anomaloid Encyclopedia — Field Compendium &amp; Encounter Archive</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="libs/three.min.js"></script>
+  <script src="libs/OrbitControls.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-orb">AE</div>
+      <div>
+        <div class="brand-title">THE ANOMALOID ENCYCLOPEDIA</div>
+        <div class="brand-sub">A Provisional Compendium of Unclassified Point-Cloud Phenomena</div>
+      </div>
+    </div>
+
+    <div class="header-stats">
+      <span class="header-stat"><strong id="kpi-species">0</strong> Taxa</span>
+      <span class="header-stat"><strong id="kpi-encounters">0</strong> Sightings</span>
+      <span class="header-stat"><strong id="kpi-max-decel">0.0 m/s²</strong> Peak Decel.</span>
+      <span class="header-stat"><strong id="kpi-max-stop">0.0 s</strong> Longest Hold</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn" id="btn-open-new-species">+ Add Entry</button>
+      <button class="btn btn-primary" id="btn-open-log-encounter">+ Record Sighting</button>
+    </div>
+  </header>
+
+  <div class="encyclopedia-shell">
+    <!-- LEFT STICKY INDEX / TABLE OF CONTENTS -->
+    <aside class="toc-sidebar" aria-label="Table of contents">
+      <div class="toc-section-label">Table of Contents</div>
+      <a class="toc-link toc-overview active" href="#section-preview">
+        <span class="toc-num">§</span>
+        <span class="toc-name">Specimen Plates</span>
+      </a>
+
+      <div class="toc-divider"></div>
+      <div class="toc-section-label">Cataloged Entries</div>
+      <nav id="toc-species-list" class="toc-list"></nav>
+
+      <div class="toc-divider"></div>
+      <div class="toc-section-label">Index Filters</div>
+      <div class="toc-filters">
+        <div class="toc-filter-row">
+          <span class="filter-label">Morphology / Size</span>
+          <div class="chip-wrap">
+            <button class="chip-btn active" data-filter-size="ALL">All</button>
+            <button class="chip-btn" data-filter-size="Small">Small</button>
+            <button class="chip-btn" data-filter-size="Big">Big</button>
+            <button class="chip-btn" data-filter-size="Phantom">Phantom</button>
+          </div>
+        </div>
+        <div class="toc-filter-row">
+          <span class="filter-label">Observed Behavior</span>
+          <div class="chip-wrap">
+            <button class="chip-btn active" data-filter-behavior="ALL">All</button>
+            <button class="chip-btn" data-filter-behavior="Stays">Stays</button>
+            <button class="chip-btn" data-filter-behavior="Flees">Flees</button>
+            <button class="chip-btn" data-filter-behavior="Vanishes">Vanishes</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT SCROLLABLE ENCYCLOPEDIA PAGE -->
+    <main class="encyclopedia-page">
+      <!-- Preface & Editorial Overview -->
+      <section id="dossier-banner" class="dossier-banner"></section>
+
+      <!-- SPECIMEN PLATES PREVIEW GALLERY -->
+      <section id="section-preview" class="preview-section">
+        <div class="section-heading-row">
+          <div>
+            <div class="section-kicker">ILLUSTRATED INDEX</div>
+            <h2 class="section-title">Specimen Plates</h2>
+          </div>
+          <span class="brand-sub">LiDAR silhouettes rendered from recorded encounters — select any plate to read its entry</span>
+        </div>
+        <div id="preview-grid" class="preview-grid"></div>
+      </section>
+
+      <!-- CONTINUOUS SCROLLABLE ENCYCLOPEDIA ENTRIES -->
+      <section id="entries-container" class="entries-container" aria-label="Encyclopedia entries"></section>
+    </main>
+  </div>
+
+  <!-- SHARED INLINE 3D POINT-CLOUD VIEWER TEMPLATE (MOVED INTO ACTIVE ENCOUNTER SLOT; ZOOM BLOCKED) -->
+  <div id="shared-viewer-parking" hidden>
+    <div id="shared-3d-viewer" class="inline-3d-viewer">
+      <div class="viewer-toolbar">
+        <div class="viewer-title-wrap">
+          <span class="viewer-badge">OBSERVATION PLATE</span>
+          <span class="viewer-title" id="v-title">Recorded Encounter</span>
+          <span class="viewer-zoom-lock" title="Scroll zoom is disabled so page scrolling remains smooth">Zoom Locked</span>
+        </div>
+        <div class="filter-group">
+          <button type="button" class="btn btn-sm active" data-cam="bev">Plan View</button>
+          <button type="button" class="btn btn-sm" data-cam="chase">Follow View</button>
+          <button type="button" class="btn btn-sm" data-cam="specimen">Subject Focus</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-export-webm">Export Clip (.webm)</button>
+          <button type="button" class="btn btn-sm" id="btn-close-viewer">Close</button>
+        </div>
+      </div>
+
+      <div class="viewport-wrap">
+        <div id="pc-viewport"></div>
+        <div class="hud-overlay-top">
+          <div class="hud-pill-group">
+            <div class="hud-pill">
+              <span class="lbl">Clip Time</span>
+              <span class="val" id="hud-time">T+0.0s</span>
+            </div>
+            <div class="hud-pill">
+              <span class="lbl">Shuttle</span>
+              <span class="val" id="hud-speed">0.0 km/h</span>
+            </div>
+            <div class="hud-pill" id="hud-acc-pill">
+              <span class="lbl">Decel / Accel</span>
+              <span class="val" id="hud-acc">0.00 m/s²</span>
+            </div>
+          </div>
+          <div class="hud-pill-group">
+            <div class="hud-pill" id="hud-anomaloid-pill">
+              <span class="lbl">Anomaloid Cloud</span>
+              <span class="val" id="hud-anomaloid">Scanning...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <div class="timeline-row">
+          <span class="brand-sub" id="clip-frame-label">0 / 0</span>
+          <div class="timeline-track">
+            <div id="event-highlight-bar" class="event-highlight-bar"></div>
+            <input type="range" id="clip-slider" min="0" max="0" value="0" aria-label="Clip frame scrubber" />
+          </div>
+          <span class="brand-sub" id="clip-rel-time">0.0s</span>
+        </div>
+        <div class="controls-row">
+          <div class="filter-group">
+            <button type="button" class="btn btn-sm btn-primary" id="btn-play-pause">Pause</button>
+            <button type="button" class="btn btn-sm active" id="btn-loop">Loop: ON</button>
+            <button type="button" class="btn btn-sm" data-speed="0.25">0.25x</button>
+            <button type="button" class="btn btn-sm" data-speed="0.5">0.5x</button>
+            <button type="button" class="btn btn-sm active" data-speed="1">1x</button>
+            <button type="button" class="btn btn-sm" data-speed="2">2x</button>
+          </div>
+          <div class="brand-sub" id="export-status">Drag to rotate • Scroll zoom disabled</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIALOG: NEW ANOMALOID SPECIES -->
+  <dialog id="dialog-new-species">
+    <form id="form-new-species" method="dialog">
+      <div class="dialog-head">
+        <strong>Create New Encyclopedia Entry</strong>
+        <button type="button" class="btn btn-sm" data-close-dialog="dialog-new-species">Close</button>
+      </div>
+      <div class="dialog-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="sp-name">Common Name *</label>
+            <input id="sp-name" name="name" required placeholder="e.g. Hedge Spriggan" />
+          </div>
+          <div class="field">
+            <label for="sp-sci">Scientific Name</label>
+            <input id="sp-sci" name="scientific_name" placeholder="e.g. Anomaloides flora" />
+          </div>
+          <div class="field">
+            <label for="sp-size">Size Class</label>
+            <select id="sp-size" name="size_class">
+              <option value="Small">Small</option>
+              <option value="Medium">Medium</option>
+              <option value="Big">Big</option>
+              <option value="Phantom">Phantom</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sp-speed">Speed Class</label>
+            <select id="sp-speed" name="speed_class">
+              <option value="Stationary">Stationary</option>
+              <option value="Slow">Slow</option>
+              <option value="Fast (Car Speed)">Fast (Car Speed)</option>
+              <option value="Instantaneous">Instantaneous</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sp-behavior">Behavior</label>
+            <select id="sp-behavior" name="behavior_class">
+              <option value="Stays">Stays</option>
+              <option value="Flees Away">Flees Away</option>
+              <option value="Crosses">Crosses</option>
+              <option value="Vanishes (Phantom)">Vanishes (Phantom)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sp-threat">Threat Level</label>
+            <select id="sp-threat" name="threat_level">
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="HIGH">HIGH</option>
+              <option value="CRITICAL">CRITICAL</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sp-color">Signature Color</label>
+            <input id="sp-color" name="accent_color" type="color" value="#38bdf8" style="height:34px; padding:2px;" />
+          </div>
+          <div class="field">
+            <label for="sp-tagline">Tagline</label>
+            <input id="sp-tagline" name="tagline" placeholder="One-line field summary" />
+          </div>
+          <div class="field full">
+            <label for="sp-desc">Point-Cloud Signature</label>
+            <textarea id="sp-desc" name="description" rows="2" placeholder="How does it present in sparse 10 Hz LiDAR returns?"></textarea>
+          </div>
+          <div class="field full">
+            <label for="sp-beh-hyp">Behavioral Hypothesis</label>
+            <textarea id="sp-beh-hyp" name="behavior_hypothesis" rows="2" placeholder="Provisional theory on how it interacts with the shuttle corridor..."></textarea>
+          </div>
+          <div class="field full">
+            <label for="sp-orig-hyp">Origin Assessment</label>
+            <textarea id="sp-orig-hyp" name="origin_hypothesis" rows="2" placeholder="Working theories on physical or sensor origin..."></textarea>
+          </div>
+          <div class="field full">
+            <label for="sp-threat-assess">Threat Assessment &amp; Countermeasure</label>
+            <textarea id="sp-threat-assess" name="threat_assessment" rows="2" placeholder="Operational risk and mitigation..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" data-close-dialog="dialog-new-species">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add to Encyclopedia</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DIALOG: LOG WILD ENCOUNTER -->
+  <dialog id="dialog-log-encounter">
+    <form id="form-log-encounter" method="dialog">
+      <div class="dialog-head">
+        <strong>Log Wild Anomaloid Encounter</strong>
+        <button type="button" class="btn btn-sm" data-close-dialog="dialog-log-encounter">Close</button>
+      </div>
+      <div class="dialog-body">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="le-title">Encounter Title *</label>
+            <input id="le-title" name="title" required placeholder="e.g. Sudden Stop near Station Crossing" />
+          </div>
+          <div class="field">
+            <label for="le-species">Species *</label>
+            <select id="le-species" name="species_id" required></select>
+          </div>
+          <div class="field">
+            <label for="le-trigger">Trigger Type</label>
+            <select id="le-trigger" name="trigger_type">
+              <option value="Sudden Brake">Sudden Brake</option>
+              <option value="Brake + Long Stop">Brake + Long Stop</option>
+              <option value="Long Stop">Long Stop</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="le-decel">Peak Decel (m/s²)</label>
+            <input id="le-decel" name="min_acc_ms2" type="number" step="0.1" value="-3.5" />
+          </div>
+          <div class="field">
+            <label for="le-stop">Stop Duration (s)</label>
+            <input id="le-stop" name="stop_duration_s" type="number" step="0.5" value="4.0" />
+          </div>
+          <div class="field">
+            <label for="le-sector">Archive Sector</label>
+            <select id="le-sector" name="sector">
+              <option value="Sector Alpha">Sector Alpha</option>
+              <option value="Sector Beta">Sector Beta</option>
+              <option value="Field Sector">Field Sector</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="le-behavior">Behavior</label>
+            <select id="le-behavior" name="behavior_class">
+              <option value="Stays">Stays</option>
+              <option value="Flees Away">Flees Away</option>
+              <option value="Crosses">Crosses</option>
+              <option value="Vanishes (Phantom)">Vanishes (Phantom)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="le-notes">Field Notes</label>
+            <textarea id="le-notes" name="field_notes" rows="3" placeholder="Location, weather, what happened in the point cloud..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" data-close-dialog="dialog-log-encounter">Cancel</button>
+        <button type="submit" class="btn btn-primary">Log Encounter</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
