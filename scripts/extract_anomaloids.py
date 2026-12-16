@@ -21,22 +21,23 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 CLIPS_DIR = os.path.join(DATA_DIR, "clips")
 
-# High-level Encyclopedia Dossier Brief (fragmented-evidence investigative tone)
+# High-level Encyclopedia Dossier Brief (X-Files / X-COM investigative narrative)
 DOSSIER_OVERVIEW = {
-    "classification": "FIELD RESEARCH DOSSIER // PROVISIONAL TAXONOMY",
+    "classification": "SPECIAL ARCHIVE // UNEXPLAINED AUTONOMOUS ENCOUNTERS",
     "case_prefix": "ANM",
-    "title": "The Anomaloid Phenomenon — Unclassified Point-Cloud Intrusions",
+    "title": "The Anomaloid Phenomenon — Entities That Halt Autonomous Vehicles",
     "summary": (
-        "Across autonomous shuttle deployments, telemetry repeatedly records abrupt braking maneuvers and "
-        "prolonged standstills where the vehicle's perception stack cannot assign a stable, known class to "
-        "what entered its path. All that survives in the record are fragmented 10 Hz LiDAR returns—shifting "
-        "silhouettes of points that linger, bolt away, or dissolve between scans. Until physical corroboration "
-        "is possible, this dossier catalogs these recurring signatures as Anomaloids: provisional taxa defined "
-        "solely by their geometry, velocity, and behavioral footprint in the wild."
+        "Something is stopping autonomous vehicles on open roads. Across independent runs, machines built to "
+        "read the world with precision are suddenly freezing in their tracks—halted by forms that no standard "
+        "catalog recognizes. No eyewitnesses remain at the scene, and no clear photograph has ever been "
+        "recovered. All that survives are ghostly constellations of points suspended in the dark: silhouettes "
+        "that loom motionless, dart across the path, or dissolve into thin air moments after the encounter. "
+        "This compendium documents these elusive entities—designated Anomaloids—piecing together their shapes, "
+        "habits, and origins from the fragments they leave behind in the wild."
     ),
     "methodology_note": (
-        "All hypotheses are provisional and derived solely from anonymised 10 Hz LiDAR point-cloud "
-        "segments. All geographic coordinates, timestamps, and source identifiers have been stripped."
+        "Every dossier in this archive is reconstructed from fragmented, camera-blind encounters. Treat all "
+        "behavioral and origin assessments as active field hypotheses until a specimen is corroborated directly."
     ),
 }
 
@@ -45,181 +46,178 @@ SPECIES_CATALOG = [
     {
         "id": "colossus-lurker",
         "dossier_code": "FILE-ANM-01",
-        "confidence_level": "CORROBORATED (Dense Multi-Frame Returns)",
+        "confidence_level": "CORROBORATED (Repeated Sightings)",
         "name": "Colossus Lurker",
         "scientific_name": "Anomaloides gigas tardus",
-        "tagline": "Massive, slow or motionless point-cloud formations that hold the shuttle hostage.",
+        "tagline": "Immovable, towering silhouettes that step into the path and refuse to yield.",
         "size_class": "Big",
         "speed_class": "Slow / Stationary",
         "behavior_class": "Stays",
         "threat_level": "HIGH",
         "accent_color": "#ff4d6d",
         "description": (
-            "Large, dense clouds (2–5+ m wide, 80–220+ LiDAR returns) that materialize directly inside or "
-            "along the margin of the forward corridor. Moving at near-zero velocity, they exhibit stubborn "
-            "persistence—holding position across dozens of consecutive scans while the shuttle remains locked "
-            "at a full standstill for up to half a minute."
+            "Massive, heavy formations that materialize directly across the roadway or along its shadowed "
+            "margins. Unlike fleeting apparitions, the Colossus Lurker holds its ground—standing almost "
+            "completely motionless like a silent wall, locking autonomous vehicles into eerie, prolonged "
+            "standoffs before slowly yielding the lane."
         ),
         "behavior_hypothesis": (
-            "Exhibits territorial dwell behavior: once established inside the 5–12 m safety envelope, the "
-            "formation rarely yields to the shuttle's approach. Its broad lateral footprint saturates the "
-            "forward clearance check, forcing a deadlock until the mass slowly drifts out of alignment or "
-            "clears the lane on its own schedule."
+            "Displays unmistakable territorial stillness. Once positioned in front of an approaching vehicle, "
+            "the entity makes no attempt to flee or clear the corridor. Investigators hypothesize a passive "
+            "blockade instinct—or an entity so massive and unhurried that the presence of an autonomous "
+            "vehicle simply does not register as a threat."
         ),
         "origin_hypothesis": (
-            "Primary hypothesis points to partially occluded heavy vehicles, stalled delivery vans, or dense "
-            "roadside foliage canopies whose irregular return geometry defeats standard vehicle classifiers. "
-            "A secondary hypothesis notes that stacked multipath reflections near wet walls or glass facades "
-            "can coalesce into a similarly motionless, wall-like silhouette."
+            "Working theories remain divided. Conventional analysts point to partially obscured heavy shapes, "
+            "overhanging roadside masses, or dense reflective surfaces distorted beyond recognition. Others "
+            "note how cleanly its wall-like silhouette persists in the dark, raising the question of whether "
+            "certain environmental reflections can coalesce into phantom monoliths."
         ),
         "threat_assessment": (
-            "HIGH OPERATIONAL DISRUPTION. Low collision risk once halted, but severe impact on route "
-            "availability and trailing traffic due to prolonged unplanned standstills (5.7 s to 27.0 s observed) "
-            "and sharp initial braking (-4.16 to -6.86 m/s²). Recommend sustained-dwell confirmation and "
-            "controlled lateral creep or operator handoff."
+            "HIGH CONTAINMENT DISRUPTION. Rarely aggressive once the vehicle has yielded, yet capable of "
+            "paralyzing an entire route in prolonged, unexplained standoffs. Field protocol calls for "
+            "sustained observation, cautious perimeter assessment, and manual clearance if the entity refuses "
+            "to disperse."
         ),
-        "field_notes": "Consistently produces the highest point density in the catalog; appears as an immovable wall of returns.",
+        "field_notes": "The densest and most stubborn presence in the archive; it stands like a monolith until it chooses to move.",
     },
     {
         "id": "apex-dasher",
         "dossier_code": "FILE-ANM-02",
-        "confidence_level": "CORROBORATED (High-Velocity Tracks)",
+        "confidence_level": "CORROBORATED (High-Speed Tracks)",
         "name": "Apex Dasher",
         "scientific_name": "Anomaloides velox currus",
-        "tagline": "Large, fast-as-a-car clouds that sweep across or bolt ahead of the shuttle.",
+        "tagline": "Vast, fast-moving silhouettes that slice across the road and bolt into the dark.",
         "size_class": "Big",
         "speed_class": "Fast (Car Speed)",
         "behavior_class": "Flees Away / Crosses",
         "threat_level": "HIGH",
         "accent_color": "#c77dff",
         "description": (
-            "Substantial, elongated point clouds (3–5.5 m span) travelling at automotive speeds (13–46 km/h). "
-            "In recorded encounters, they either slice laterally across the corridor or surge forward away "
-            "from the shuttle's nose, triggering sharp mid-speed braking before disappearing down-road."
+            "Sweeping, car-sized or larger silhouettes that move with startling velocity. In documented "
+            "encounters, an Apex Dasher either cuts diagonally across the vehicle's path or surges forward "
+            "ahead of it—forcing an immediate defensive halt before vanishing down the corridor in seconds."
         ),
         "behavior_hypothesis": (
-            "Follows an intercept-and-flee profile. Rather than lingering, the cloud enters the perception "
-            "envelope at high relative speed, forces an immediate defensive deceleration, and rapidly "
-            "evacuates the corridor—often leaving empty road behind within 3–4 seconds."
+            "Operates on an intercept-and-flee pattern. Rather than lingering to confront the vehicle, it "
+            "breaches the forward zone at high speed, triggers an instant disruption, and escapes rapidly "
+            "into the distance—leaving empty road behind by the time the encounter is logged."
         ),
         "origin_hypothesis": (
-            "Most likely represents fast-moving road users (overtaking vehicles, buses, or vans) captured at "
-            "oblique LiDAR incidence angles where only one flank returns points—distorting the cluster's "
-            "aspect ratio into an unclassifiable ribbon. Trailing spray or exhaust plumes may further stretch "
-            "the observed bounding box."
+            "Primary field theory suggests fast-moving road presences caught at sharp, oblique angles where "
+            "only a single sheared flank is visible, stretching their silhouette into an unrecognizable "
+            "ribbon. Trailing mist or wake disturbances may further disguise their true outline, though "
+            "several crossings remain stubbornly unexplained."
         ),
         "threat_assessment": (
-            "HIGH KINEMATIC RISK. High closing and crossing velocities leave narrow reaction margins, "
-            "triggering harsh decelerations (up to -4.86 m/s²) at cruising speeds. Recommend predictive "
-            "velocity-vector tracking to distinguish departing/fleeing clouds from true collision courses."
+            "HIGH INTERCEPTION RISK. Its speed leaves almost no margin for hesitation, provoking abrupt "
+            "mid-journey disruptions. Containment research focuses on trajectory prediction—learning to tell "
+            "a fleeing entity apart from one closing on a collision course."
         ),
-        "field_notes": "World-frame velocity cleanly separates this specimen from static roadside structures.",
+        "field_notes": "Too fast to study at leisure; only its stretched wake and rapid flight betray its passage.",
     },
     {
         "id": "micro-bolter",
         "dossier_code": "FILE-ANM-03",
-        "confidence_level": "PROVISIONAL (Sparse / Fragmented Returns)",
+        "confidence_level": "PROVISIONAL (Fragmented Traces)",
         "name": "Micro-Bolter",
         "scientific_name": "Anomaloides parvus fugax",
-        "tagline": "Small, agile clouds that skim the corridor edge, slam the brakes, and dart away.",
+        "tagline": "Small, darting figures that haunt the roadside edge and vanish the moment they are noticed.",
         "size_class": "Small",
         "speed_class": "Slow / Medium",
         "behavior_class": "Flees Away",
         "threat_level": "MEDIUM",
         "accent_color": "#00e5ff",
         "description": (
-            "Compact, tightly grouped clusters (< 1.2 m footprint, 10–25 returns) that graze the lateral "
-            "boundary of the forward corridor. Despite their modest physical scale, their sudden appearance "
-            "close to the shuttle has provoked the most violent braking spikes in the archive (-7.16 m/s²)."
+            "Compact, elusive shapes that hover near the margins of the roadway. Though small in stature, "
+            "their sudden darting movement across the edge of the vehicle's path has triggered some of the "
+            "most abrupt, jarring halts recorded in the archive—always followed by an immediate retreat."
         ),
         "behavior_hypothesis": (
-            "Exhibits classic edge-skimming and flight behavior: brief, erratic lateral entry followed by "
-            "rapid retreat outside the ±2.4 m corridor. Because the cluster sits near the minimum point "
-            "threshold, it frequently flickers between scans before vanishing."
+            "Exhibits classic skittish flight behavior: a brief, darting intrusion into the vehicle's "
+            "threshold followed by rapid withdrawal back beyond the roadside boundary. Its compact form "
+            "flickers in and out of observation as if actively evading sustained lock."
         ),
         "origin_hypothesis": (
-            "Fragmented evidence supports several competing origins: pedestrians stepping briefly off curbs, "
-            "cyclists passing close to the wing, small urban fauna, or wind-blown signage/debris entering "
-            "the beam plane. Sparse point counts prevent definitive anatomical confirmation."
+            "Because the surviving traces are so sparse, multiple competing hypotheses remain open: sudden "
+            "roadside intruders stepping from cover, agile urban creatures crossing at dusk, or wind-driven "
+            "objects tumbling into the lane. No single explanation accounts for every sighting."
         ),
         "threat_assessment": (
-            "MEDIUM COLLISION RISK / HIGH PASSENGER JERK RISK. Triggers disproportionate emergency braking "
-            "(-7.16 m/s² observed in ENC-011) that poses a standing-passenger fall hazard. Recommend temporal "
-            "hysteresis and lateral-margin velocity gating before committing to full emergency deceleration."
+            "MODERATE CONTACT RISK / HIGH DISRUPTION SEVERITY. Disproportionately startling to autonomous "
+            "guidance, provoking violent sudden halts that rattle occupants. Recommended response: verify "
+            "persistence and lateral flight before committing to a full emergency lockdown."
         ),
-        "field_notes": "Small cross-section causes severe single-frame classification jitter without temporal tracking.",
+        "field_notes": "Small enough to slip between observations, yet bold enough to stop a vehicle cold.",
     },
     {
         "id": "pebble-lingerer",
         "dossier_code": "FILE-ANM-04",
-        "confidence_level": "PROVISIONAL (Low-Z Sparse Cluster)",
+        "confidence_level": "PROVISIONAL (Low-Profile Traces)",
         "name": "Pebble Lingerer",
         "scientific_name": "Anomaloides parvus manens",
-        "tagline": "Low, compact clouds that hover ahead in the lane and stall resumption.",
+        "tagline": "Low, patient forms that drift quietly down the lane and refuse to give way.",
         "size_class": "Small / Medium",
         "speed_class": "Slow",
         "behavior_class": "Stays",
         "threat_level": "MEDIUM",
         "accent_color": "#ffb703",
         "description": (
-            "Low-profile, modest clusters (0.6–1.6 m wide, < 0.8 m tall, ~9–15 returns) hovering ahead in "
-            "the lane at slow walking-pace drift (2–6 km/h). Though faint in the point cloud, their "
-            "persistent occupation of the forward lane keeps the shuttle cautious or halted."
+            "Low-slung, modest formations hovering close to the pavement ahead of the vehicle. Moving at "
+            "an unhurried, drifting pace, they neither bolt nor grow—yet their quiet, stubborn occupation "
+            "of the lane keeps autonomous vehicles halted in cautious suspense."
         ),
         "behavior_hypothesis": (
-            "Demonstrates passive persistence: neither bolting away nor growing in size, it drifts slowly "
-            "along the lane centerline, maintaining just enough coherent returns above the ground-plane "
-            "cutoff (z > 0.25 m) to sustain a stop-hold state."
+            "Suggests passive, unhurried persistence. Rather than reacting to the approaching machine, the "
+            "entity drifts slowly along the centerline, maintaining just enough presence above the road "
+            "surface to hold the vehicle at bay."
         ),
         "origin_hypothesis": (
-            "Low elevation profile suggests ground-level intrusions—unmapped bollards, dropped cargo, "
-            "curbstone anomalies during slight pitch oscillations, or small animals crossing slowly. "
-            "Inadequate vertical scan resolution at 20+ m range leaves the true silhouette unresolved."
+            "Its low silhouette points toward ground-level mysteries: unmapped street fixtures, abandoned "
+            "objects, wandering small fauna, or subtle terrain distortions rising out of the pavement at "
+            "range. Distance obscures every fine detail, leaving only a hovering low cloud."
         ),
         "threat_assessment": (
-            "MEDIUM OPERATIONAL RISK. Produces moderate braking (-2.00 m/s²) followed by cautious holds "
-            "(4.4 s observed). Unresolved low-height objects carry underbody clearance risk and cannot be "
-            "safely ignored without multi-frame elevation verification."
+            "MODERATE PERSISTENCE RISK. Forces cautious halts and reluctant delays. Because a low, "
+            "unidentified mass directly ahead cannot be safely dismissed as harmless, vehicles must hold "
+            "until the entity clears the path."
         ),
-        "field_notes": "Frequently sits near the 20–28 m range limit where vertical LiDAR beam spacing widens.",
+        "field_notes": "Unhurried and faint, as if quietly testing how long the machine is willing to wait.",
     },
     {
         "id": "phantom-wisp",
         "dossier_code": "FILE-ANM-05",
-        "confidence_level": "INCONCLUSIVE (Zero / Ephemeral Mass)",
+        "confidence_level": "INCONCLUSIVE (No Solid Witness)",
         "name": "Phantom Wisp",
         "scientific_name": "Anomaloides spectrum evanescens",
-        "tagline": "Ghostly or fleeting micro-clouds that vanish the moment the shuttle slams its brakes.",
+        "tagline": "An invisible presence that halts vehicles in open space and evaporates without a trace.",
         "size_class": "Phantom",
         "speed_class": "Instantaneous",
         "behavior_class": "Vanishes (Phantom)",
         "threat_level": "CRITICAL",
         "accent_color": "#00f5d4",
         "description": (
-            "The most enigmatic category in the archive. Telemetry corroborates an abrupt emergency brake "
-            "(up to -5.84 m/s²) or sudden standstill, yet retrospective inspection of the forward LiDAR "
-            "corridor reveals either completely empty space or a sub-second whisper of 4–14 scattered points "
-            "that evaporates before the shuttle comes to rest."
+            "The most unsettling file in the entire compendium. An autonomous vehicle suddenly freezes in "
+            "open roadway as though confronted by an unseen barrier—yet when investigators inspect the "
+            "recorded void ahead, there is either nothing there at all, or a ghostly shimmer of scattered "
+            "points that dissolves before the vehicle even comes to rest."
         ),
         "behavior_hypothesis": (
-            "Appears instantaneously and leaves no persistent spatial trace. Either the triggering entity "
-            "exists below the 10 Hz temporal sampling resolution, dissipates upon vehicle deceleration, or "
-            "originates from a non-LiDAR perception channel (such as ultrasonic/radar or CAN danger-zone "
-            "faults) without leaving a corresponding point-cloud signature."
+            "Appears instantaneously and leaves no lasting spatial trace. Investigators suspect either an "
+            "ephemeral phenomenon that dissipates the moment the vehicle reacts, or an elusive presence "
+            "passing so swiftly between moments of observation that it never solidifies into a trackable form."
         ),
         "origin_hypothesis": (
-            "Working theories remain unconfirmed and divided: (1) airborne particulates—exhaust plumes, "
-            "steam, mist, or insects passing millimeters from the sensor lens; (2) transient optical "
-            "cross-talk or sun-glint artifacts; (3) upstream auxiliary proximity-sensor false "
-            "positives uncorroborated by the main LiDAR scan. No physical object has yet been verified."
+            "Theories remain fiercely debated and wholly unconfirmed: drifting plumes of mist, exhaust, or "
+            "dust catching the light; phantom optical mirages; or unexplained anomalies that trigger a "
+            "vehicle's defensive instincts without ever leaving a solid physical witness behind."
         ),
         "threat_assessment": (
-            "CRITICAL UNPREDICTABILITY. Because there is no persistent obstacle to track or anticipate, "
-            "phantom slams occur without warning—creating acute rear-end collision exposure and passenger "
-            "injury risk. Requires immediate cross-sensor corroboration (LiDAR + Radar + auxiliary logs) and "
-            "mandatory incident archival."
+            "CRITICAL UNPREDICTABILITY. Unlike solid Anomaloids, the Phantom Wisp offers zero warning and "
+            "zero visible silhouette to anticipate—creating sudden, inexplicable halts in live traffic. "
+            "Designated highest priority for ongoing investigation and archival review."
         ),
-        "field_notes": "Telemetry confirms the stop occurred; the point cloud offers no witness. Priority case for investigation.",
+        "field_notes": "The encounter is undeniable—the vehicle stopped. Yet the darkness ahead offers no witness.",
     },
 ]
 
